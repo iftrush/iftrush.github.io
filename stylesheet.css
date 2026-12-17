@@ -260,6 +260,28 @@ h2 {
 
 /* Paper image overrides */
 
+.paper--tacitv2a .paper-thumbnail {
+  align-self: center;
+  min-width: 0;
+}
+
+.paper-figure {
+  display: block;
+  max-width: calc(2 * var(--paper-thumbnail-size));
+  cursor: zoom-in;
+}
+
+@media (max-width: 600px) {
+  .paper--tacitv2a {
+    flex-direction: column;
+  }
+
+  .paper--tacitv2a .paper-thumbnail {
+    flex: none;
+    padding-right: 0;
+  }
+}
+
 .paper-img-ate-video {
   margin-left: 30%;
 }
