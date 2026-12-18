@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sound in Sight · CMSC838B</title>
+  <meta name="description" content="Listen to how Evoke learns to generate sound from silent video. Compare soundtracks for 30 clips from FoleyBench, VGGSounder and FlatSounds.">
+  <link rel="stylesheet" href="./static/css/fonts.css">
+  <link rel="stylesheet" href="./static/css/site.css">
+  <script defer src="./static/js/data.js"></script>
+  <script defer src="./static/js/player.js"></script>
+  <script defer src="./static/js/site.js"></script>
+</head>
+<body>
+<main id="top">
+  <header class="masthead">
+    <h1>Sound in Sight<span>Learning Visual Representations with Audio Supervision</span></h1>
+    <p class="authors">Kan-Jen Cheng <span aria-hidden="true">·</span> Ming C. Lin</p>
+    <p class="affiliation">University of Maryland, College Park <span aria-hidden="true">·</span> CMSC838B Final Project</p>
+    <nav aria-label="Project">
+      <a href="#highlights"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v7H5a2 2 0 0 1-2-2Zm18 0h-4v7h2a2 2 0 0 0 2-2Z"/></svg>Listen</a>
+      <a href="#explorer">All samples</a>
+      <a href="#results">Results</a>
+    </nav>
+    <p class="summary"><strong>Evoke</strong> learns from captions and paired recordings during training. Given a silent video, it infers what should make a sound and when.</p>
+  </header>
+  <figure class="teaser">
+    <img src="./static/images/perception.png" alt="Three views of a dog opening and closing its jaw. The interval when we expect a bark in silence lines up with the sound of a real bark.">
+    <figcaption><strong>Anticipating a sound from a visible action.</strong> Watch a dog open its jaw in a muted video, and you may find yourself imagining a bark. A pause between movements suggests a pause between barks.</figcaption>
+  </figure>
+
+  <section id="abstract" class="reading">
+    <h2>Abstract</h2>
+    <p>We can often anticipate the sound of an event simply by watching it. When a hammer strikes a surface, the material suggests what the impact will sound like, while the motion of the hammer tells us when to expect it. Yet many video-to-audio models rely on captions to infer what a scene should sound like, and this guidance can come at the expense of precise timing. We introduce <strong>Evoke</strong>, which learns visual representations that capture what produces a sound and when it occurs. During training, a caption-conditioned teacher and a visual reasoner guide the same frozen audio generator. We adapt only the visual reasoner through caption-guided self-distillation, matching the teacher’s audio-velocity predictions while learning from paired recordings through flow matching. On FoleyBench and VGGSounder, Evoke recovers much of the teacher’s performance without captions at inference. On FlatSounds, it surpasses all external baselines in overall physical correctness and nearly matches the teacher’s event coverage with lower timing error. When asked to describe silent videos, the reasoner more often connects visible objects and actions to the sounds they produce, despite receiving no text-generation supervision during adaptation.</p>
+  </section>
+
+  <section id="highlights">
+    <h2>Listening Examples</h2>
+    <p class="lead">Select a soundtrack to hear it with the same video. Switch while the clip plays to compare the sounds at the same moment.</p>
+    <div id="examples"></div>
+    <noscript>Please enable JavaScript to play the comparisons and explore the results.</noscript>
+  </section>
+
+  <section id="explorer" class="wide">
+    <h2>Qualitative Comparison</h2>
+    <p class="lead">Explore 30 clips across three benchmarks. Compare each original recording with generated audio. Evoke uses video alone at inference. For the other models, you can listen with or without caption guidance.</p>
+    <div class="explore-grid">
+      <aside class="library" aria-label="Video samples">
+        <div class="library-tools">
+          <label for="dataset">Samples <small id="count"></small></label>
+          <div class="select"><select aria-label="Filter samples by benchmark" id="dataset">
+            <option value="">All benchmarks</option><option>FoleyBench</option><option>VGGSounder</option><option>FlatSounds</option>
+          </select></div>
+          <input type="search" id="search" placeholder="Search clips or IDs" aria-label="Search clips by description or ID">
+        </div>
+        <div id="sample-list"></div>
+      </aside>
+      <div class="explore-view">
+        <div class="viewer">
+          <div class="meta" id="sample-meta"></div>
+          <h3 id="sample-title"></h3>
+          <div id="sample-player"></div>
+          <p id="now" aria-live="polite"></p>
+        </div>
+        <div class="matrix" id="matrix" role="group" aria-label="Choose a model and soundtrack"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2>Quantitative Results</h2>
+    <p class="lead">Switch the baselines between caption conditions. The dashed outline shows the other condition for the same model. Evoke always uses video alone.</p>
+    <div class="filters">
+      <div><span class="key">Benchmark</span><div id="benchmark" class="switch" role="group" aria-label="Benchmark"></div></div>
+      <div><label for="metric" class="key">Metric</label><div class="select"><select id="metric"></select></div></div>
+      <div><span class="key">Baselines</span><div class="switch" id="condition" role="group" aria-label="Baseline caption condition"></div></div>
+    </div>
+    <div class="plot">
+      <p id="definition"></p>
+      <div id="chart" role="table" aria-label="Benchmark results"></div>
+      <p class="legend" id="key-note"></p>
+    </div>
+    <p id="observation" aria-live="polite"></p>
+  </section>
+
+  <section id="reasoner" class="reading">
+    <h2>What Does the Visual Reasoner Learn?</h2>
+    <p>We asked the reasoner to describe sound-producing events in 300 silent FoleyBench clips. After self-distillation, it more often connected an object to the action that made it audible, even though training used no text-generation loss.</p>
+    <div class="table-scroll">
+      <table>
+        <caption>Share of reference details recovered in the descriptions</caption>
+        <thead><tr><th scope="col">Detail</th><th scope="col">Cosmos3 zero-shot</th><th scope="col">Evoke</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sound source</th><td>46%</td><td>65%</td></tr>
+          <tr><th scope="row">Action</th><td>30%</td><td>53%</td></tr>
+          <tr><th scope="row">Sound</th><td>31%</td><td>56%</td></tr>
+          <tr><th scope="row">Material</th><td>56%</td><td>68%</td></tr>
+          <tr><th scope="row">Timing cues</th><td>16%</td><td>45%</td></tr>
+          <tr><th scope="row">Relations</th><td>26%</td><td>48%</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">These scores measure how much of the reference description the reasoner recovers. Timing cues refer to what the description says about timing. The descriptions never enter audio generation.</p>
+  </section>
+</main>
+<footer><p><a href="#top">Back to top</a></p>
+  <p>Sound in Sight &nbsp;·&nbsp; CMSC838B Final Project</p>
+  <p>Page design adapted from <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a> under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+</footer>
+
+<template id="player-template">
+  <div class="player">
+    <button type="button" class="screen" aria-label="Play video">
+      <video preload="metadata" muted playsinline disablepictureinpicture aria-hidden="true"></video>
+      <span class="play-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3v18l14-9z"/></svg></span>
+    </button>
+    <div class="transport">
+      <button type="button" class="toggle">Play</button>
+      <button type="button" class="restart">Restart</button>
+      <input type="range" aria-label="Seek" class="seek" min="0" max="1" step="0.01" value="0">
+      <output class="clock" aria-live="off">0:00.0 / 0:00.0</output>
+    </div>
+    <p role="status" class="play-error" hidden></p>
+  </div>
+</template>
+</body>
+</html>
